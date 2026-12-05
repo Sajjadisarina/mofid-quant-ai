@@ -1,0 +1,5 @@
+﻿check,rows_checked,mismatches,mismatch_pct,median_diff,max_diff
+buy_vol_diff,175200,266,0.15,0.0,3.5613588963644047
+sell_vol_diff,175200,216,0.12,0.0,3.5613588963644047
+buy_val_diff,175200,264,0.15,0.0,3.610770129334518
+sell_val_diff,175200,214,0.12,0.0,3.610770129334518

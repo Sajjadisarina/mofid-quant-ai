@@ -1,0 +1,7 @@
+File: E:\project\mofid-quant-ai\data\raw\iran_stock_market_60_symbols.csv
+Shape: 209634 rows x 28 columns
+Memory: 63.4 MB
+Date range: 2001-03-25 to 2026-11-11
+Symbols: 60
+Duplicate (Symbol, date) rows: 0
+Rows with no close price: 241
