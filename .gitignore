@@ -12,3 +12,5 @@ __pycache__/
 
 # Datasets (large, not for GitHub)
 data/**/*.csv
+
+models/
