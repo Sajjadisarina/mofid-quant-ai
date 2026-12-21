@@ -1,122 +1,67 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { BrowserRouter, Link, NavLink, Route, Routes } from "react-router-dom";
+import Home from "./pages/Home";
+import Stock from "./pages/Stock";
+import { SITE_NAME } from "./config";
+import Compare from "./pages/Compare";
 
-function App() {
-  const [count, setCount] = useState(0)
-
+function Placeholder({ title }: { title: string }) {
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+    <div className="py-20 text-center">
+      <h2 className="text-2xl font-bold text-sky-300">{title}</h2>
+      <p className="mt-3 text-slate-400">این بخش به زودی ساخته می‌شود.</p>
+    </div>
+  );
 }
 
-export default App
+const menu = [
+  { to: "/", label: "نمادها" },
+  { to: "/dashboard", label: "داشبورد بازار" },
+  { to: "/ai", label: "هوش مصنوعی" },
+  { to: "/compare", label: "مقایسه" },
+];
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <div className="min-h-screen bg-slate-950 text-slate-100">
+        <header className="border-b border-slate-800 bg-slate-900">
+          <div className="mx-auto flex max-w-6xl items-center gap-8 px-6 py-4">
+            <Link to="/" className="text-2xl font-bold text-sky-400">
+              {SITE_NAME}
+            </Link>
+            <nav className="flex gap-6">
+              {menu.map((m) => (
+                <NavLink
+                  key={m.to}
+                  to={m.to}
+                  end={m.to === "/"}
+                  className={({ isActive }) =>
+                    isActive
+                      ? "font-medium text-sky-400"
+                      : "text-slate-400 hover:text-slate-100"
+                  }
+                >
+                  {m.label}
+                </NavLink>
+              ))}
+            </nav>
+          </div>
+        </header>
+
+        <main className="mx-auto max-w-6xl px-6 py-8">
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/stock/:symbol" element={<Stock />} />
+            <Route path="/compare" element={<Compare />} />
+            <Route path="/dashboard" element={<Placeholder title="داشبورد بازار" />} />
+            <Route path="/ai" element={<Placeholder title="تحلیل با هوش مصنوعی" />} />
+          </Routes>
+        </main>
+
+        <footer className="border-t border-slate-800 py-6 text-center text-sm text-slate-500">
+          این سایت یک پروژه‌ی تحلیلی است و توصیه‌ی سرمایه‌گذاری نیست.
+        </footer>
+      </div>
+    </BrowserRouter>
+  );
+}
