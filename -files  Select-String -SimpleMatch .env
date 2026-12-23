@@ -1,0 +1,14 @@
+[33m3d77b94[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmaster[m[33m)[m Update notebooks and gitignore
+[33mb265e56[m Frontend: symbol list, stock page, forecast card, compare page
+[33meeed051[m Backend: MySQL connection and endpoints for prices, predictions, risk, forecast, compare
+[33mf8bccaf[m Add prediction and risk endpoints
+[33mff17c84[m Backend reads prices from MySQL
+[33m35efda9[m Create MySQL tables and load data
+[33m3dd3701[m Add 5-day regression models
+[33m40e0bf8[m Add ML models and predictions
+[33m270b2b6[m Finish data analysis and summary
+[33m7375740[m Add exploratory charts and first features
+[33m23e72a7[m Add analysis phases 1 and 2
+[33mfa65570[m Add React + TypeScript frontend skeleton
+[33m9327880[m Add first FastAPI endpoints with sample data
+[33m7d30707[m Initial project structure
