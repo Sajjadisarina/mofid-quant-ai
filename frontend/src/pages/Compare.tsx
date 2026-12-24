@@ -25,9 +25,9 @@ const ranges = [
   { label: "۵ سال", days: 1250 },
 ];
 
-const tooltipStyle = { background: "#0f172a", border: "1px solid #334155" };
+const tooltipStyle = { background: "#0E1733", border: "1px solid #22305A" };
 const selectStyle =
-  "rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-slate-100 outline-none focus:border-sky-500";
+  "rounded-lg border border-line bg-card px-3 py-2 text-ink outline-none focus:border-brand";
 
 export default function Compare() {
   const [symbols, setSymbols] = useState<string[]>([]);
@@ -71,7 +71,7 @@ export default function Compare() {
       <h1 className="mb-6 text-3xl font-bold">مقایسه‌ی دو نماد</h1>
 
       <div className="mb-6 flex flex-wrap items-end gap-4">
-        <label className="flex flex-col gap-1 text-sm text-slate-400">
+        <label className="flex flex-col gap-1 text-sm text-muted">
           نماد اول
           <select value={a} onChange={(e) => setA(e.target.value)} className={selectStyle}>
             {symbols.map((s) => (
@@ -81,7 +81,7 @@ export default function Compare() {
             ))}
           </select>
         </label>
-        <label className="flex flex-col gap-1 text-sm text-slate-400">
+        <label className="flex flex-col gap-1 text-sm text-muted">
           نماد دوم
           <select value={b} onChange={(e) => setB(e.target.value)} className={selectStyle}>
             {symbols.map((s) => (
@@ -98,8 +98,8 @@ export default function Compare() {
               onClick={() => setDays(r.days)}
               className={
                 days === r.days
-                  ? "rounded-lg bg-sky-500 px-4 py-2 font-medium text-slate-950"
-                  : "rounded-lg bg-slate-800 px-4 py-2 text-slate-300 hover:bg-slate-700"
+                  ? "rounded-lg bg-brand px-4 py-2 font-medium text-page"
+                  : "rounded-lg bg-card px-4 py-2 text-muted hover:bg-line"
               }
             >
               {r.label}
@@ -111,8 +111,8 @@ export default function Compare() {
       {a === b && a !== "" && (
         <p className="mb-4 text-amber-400">دو نماد یکسان انتخاب شده‌اند.</p>
       )}
-      {loading && <p className="text-slate-400">در حال بارگذاری...</p>}
-      {error && <p className="text-red-400">{error}</p>}
+      {loading && <p className="text-muted">در حال بارگذاری...</p>}
+      {error && <p className="text-down">{error}</p>}
 
       {data && !error && (
         <div className="space-y-6">
@@ -121,12 +121,12 @@ export default function Compare() {
               { name: a, change: data.a_change_pct },
               { name: b, change: data.b_change_pct },
             ].map((item, i) => (
-              <div key={i} className="rounded-xl border border-slate-800 bg-slate-900 p-4">
-                <div className="text-sm text-slate-400">{item.name} در این بازه</div>
+              <div key={i} className="rounded-xl border border-line bg-card p-4">
+                <div className="text-sm text-muted">{item.name} در این بازه</div>
                 <div
                   dir="ltr"
                   className={`mt-2 text-right text-3xl font-bold ${
-                    item.change >= 0 ? "text-emerald-400" : "text-red-400"
+                    item.change >= 0 ? "text-up" : "text-down"
                   }`}
                 >
                   {item.change > 0 ? "+" : ""}
@@ -136,31 +136,31 @@ export default function Compare() {
             ))}
           </div>
 
-          <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
+          <div className="rounded-xl border border-line bg-card p-4">
             <h2 className="mb-3 font-bold">رشد یا افت (شروع از ۱۰۰)</h2>
             <div dir="ltr" className="h-80">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={data.rows}>
-                  <CartesianGrid stroke="#1e293b" strokeDasharray="3 3" />
+                  <CartesianGrid stroke="#22305A" strokeDasharray="3 3" />
                   <XAxis
                     dataKey="trade_date"
                     tickFormatter={(d) => String(d).slice(0, 7)}
                     minTickGap={50}
-                    stroke="#64748b"
+                    stroke="#93A3C7"
                   />
-                  <YAxis domain={["auto", "auto"]} stroke="#64748b" width={50} />
+                  <YAxis domain={["auto", "auto"]} stroke="#93A3C7" width={50} />
                   <Tooltip
                     labelFormatter={(d) => String(d).slice(0, 10)}
                     contentStyle={tooltipStyle}
                   />
                   <Legend />
-                  <ReferenceLine y={100} stroke="#475569" strokeDasharray="4 4" />
-                  <Line type="monotone" dataKey="a" name={a} stroke="#38bdf8" strokeWidth={2} dot={false} />
-                  <Line type="monotone" dataKey="b" name={b} stroke="#fbbf24" strokeWidth={2} dot={false} />
+                  <ReferenceLine y={100} stroke="#93A3C7" strokeDasharray="4 4" />
+                  <Line type="monotone" dataKey="a" name={a} stroke="#4C8DFF" strokeWidth={2} dot={false} />
+                  <Line type="monotone" dataKey="b" name={b} stroke="#93A3C7" strokeWidth={2} dot={false} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
-            <p className="mt-2 text-xs text-slate-500">
+            <p className="mt-2 text-xs text-muted">
               هر دو نماد از ۱۰۰ شروع می‌شوند. نمودار از بازده روزانه‌ی بورس ساخته شده تا افزایش سرمایه آن را خراب نکند، و روزهای با تغییر بیش از ۳۰٪ به‌عنوان مشکوک کنار گذاشته شده‌اند.
             </p>
           </div>

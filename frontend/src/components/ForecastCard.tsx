@@ -13,6 +13,7 @@ import { API } from "../config";
 type Forecast = {
   as_of: string;
   stale: boolean;
+  days: { price: number }[];
   last_price: number;
   predicted_change_pct: number;
   predicted_price: number;
@@ -32,7 +33,7 @@ type Point = {
   high: number | null;
 };
 
-const tooltipStyle = { background: "#0f172a", border: "1px solid #334155" };
+const tooltipStyle = { background: "#0E1733", border: "1px solid #22305A" };
 
 export default function ForecastCard({ symbol }: { symbol: string }) {
   const [forecast, setForecast] = useState<Forecast | null>(null);
@@ -50,7 +51,7 @@ export default function ForecastCard({ symbol }: { symbol: string }) {
       })
       .then((data) => setForecast(data))
       .catch(() => setMessage("برای این نماد پیش‌بینی در دسترس نیست."));
-    fetch(`${API}/prices/${s}?limit=40`)
+    fetch(`${API}/prices/${s}?limit=15`)
       .then((res) => (res.ok ? res.json() : []))
       .then((data) => setPrices(data))
       .catch(() => setPrices([]));
@@ -58,14 +59,14 @@ export default function ForecastCard({ symbol }: { symbol: string }) {
 
   if (message) {
     return (
-      <div className="rounded-xl border border-slate-800 bg-slate-900 p-4 text-slate-400">
+      <div className="rounded-xl border border-line bg-card p-4 text-muted">
         {message}
       </div>
     );
   }
   if (!forecast) {
     return (
-      <div className="rounded-xl border border-slate-800 bg-slate-900 p-4 text-slate-400">
+      <div className="rounded-xl border border-line bg-card p-4 text-muted">
         در حال محاسبه‌ی پیش‌بینی...
       </div>
     );
@@ -73,9 +74,9 @@ export default function ForecastCard({ symbol }: { symbol: string }) {
 
   const up = forecast.predicted_change_pct >= 0;
 
-  // last 40 real prices, then one extra point 5 trading days ahead
+  // 15 real prices, then 5 days ahead
   const chartData: Point[] = prices.map((p) => ({
-    label: String(p.trade_date).slice(0, 10),
+    label: String(p.trade_date).slice(5, 10),
     price: p.adj_close,
     mid: null,
     low: null,
@@ -90,16 +91,22 @@ export default function ForecastCard({ symbol }: { symbol: string }) {
       high: last.price,
     };
   }
-  chartData.push({
-    label: "+۵ روز",
-    price: null,
-    mid: forecast.predicted_price,
-    low: forecast.low_price,
-    high: forecast.high_price,
+  // هر روز مدل جدا دارد؛ اگر مدل‌های روزانه نباشند، مسیر تقریبی رسم می‌شود
+  const names = ["روز ۱", "روز ۲", "روز ۳", "روز ۴", "روز ۵"];
+  const start = forecast.last_price;
+  names.forEach((name, i) => {
+    const step = (i + 1) / 5;
+    chartData.push({
+      label: name,
+      price: null,
+      mid: forecast.days[i]?.price ?? Math.round(start + (forecast.predicted_price - start) * step),
+      low: i === 4 ? forecast.low_price : null,
+      high: i === 4 ? forecast.high_price : null,
+    });
   });
 
   return (
-    <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
+    <div className="rounded-xl border border-line bg-card p-4">
       <h2 className="font-bold">پیش‌بینی ۵ روز معاملاتی بعد از {forecast.as_of}</h2>
 
       {forecast.stale && (
@@ -110,16 +117,16 @@ export default function ForecastCard({ symbol }: { symbol: string }) {
 
       <div className="mt-4 flex flex-wrap items-end gap-6">
         <div>
-          <div className="text-sm text-slate-400">تغییر پیش‌بینی‌شده</div>
+          <div className="text-sm text-muted">تغییر پیش‌بینی‌شده</div>
           <div
             dir="ltr"
-            className={`text-right text-4xl font-bold ${up ? "text-emerald-400" : "text-red-400"}`}
+            className={`text-right text-4xl font-bold ${up ? "text-up" : "text-down"}`}
           >
             {forecast.predicted_change_pct > 0 ? "+" : ""}
             {forecast.predicted_change_pct}%
           </div>
         </div>
-        <div className="text-sm text-slate-400">
+        <div className="text-sm text-muted">
           <div>
             بازه‌ی محتمل: {forecast.low_change_pct}% تا {forecast.high_change_pct}%
           </div>
@@ -129,36 +136,37 @@ export default function ForecastCard({ symbol }: { symbol: string }) {
         </div>
       </div>
 
-      <div dir="ltr" className="mt-4 h-60">
+      <div dir="ltr" className="mt-4 h-96">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={chartData}>
-            <CartesianGrid stroke="#1e293b" strokeDasharray="3 3" />
+            <CartesianGrid stroke="#22305A" strokeDasharray="3 3" />
             <XAxis
               dataKey="label"
-              tickFormatter={(d) => String(d).slice(5)}
-              minTickGap={30}
-              stroke="#64748b"
+              minTickGap={5}
+              stroke="#93A3C7"
             />
-            <YAxis domain={["auto", "auto"]} stroke="#64748b" width={70} />
+            <YAxis domain={["auto", "auto"]} stroke="#93A3C7" width={70} />
             <Tooltip contentStyle={tooltipStyle} />
-            <Line type="monotone" dataKey="price" name="قیمت" stroke="#38bdf8" strokeWidth={2} dot={false} />
+            <Line type="monotone" dataKey="price" name="قیمت" stroke="#4C8DFF" strokeWidth={2} dot={false} />
             <Line
               type="monotone"
               dataKey="mid"
-              name="پیش‌بینی"
-              stroke={up ? "#34d399" : "#f87171"}
+              name={forecast.days.length ? "پیش‌بینی" : "مسیر تقریبی"}
+              stroke="#D9B45B"
               strokeWidth={2}
               strokeDasharray="6 4"
-              dot={{ r: 4 }}
+              dot={{ r: 5 }}
+              activeDot={{ r: 8 }}
+              connectNulls
             />
-            <Line type="monotone" dataKey="low" name="کران پایین" stroke="#64748b" strokeDasharray="3 3" dot={false} />
-            <Line type="monotone" dataKey="high" name="کران بالا" stroke="#64748b" strokeDasharray="3 3" dot={false} />
+            <Line type="monotone" dataKey="low" name="کران پایین روز ۵" stroke="#93A3C7" dot={{ r: 4 }} />
+            <Line type="monotone" dataKey="high" name="کران بالا روز ۵" stroke="#93A3C7" dot={{ r: 4 }} />
           </LineChart>
         </ResponsiveContainer>
       </div>
 
-      <p className="mt-2 text-xs text-slate-500">
-        خط‌چین رنگی پیش‌بینی مدل است و دو خط‌چین خاکستری بازه‌ای است که ۸۰٪ خطاهای گذشته‌ی مدل روی این نماد در آن بوده. مدل فقط تغییر کل ۵ روز را حدس می‌زند، نه مسیر روزانه را. این پیش‌بینی از آخرین داده‌ی موجود است و توصیه‌ی سرمایه‌گذاری نیست.
+      <p className="mt-2 text-xs text-muted">
+        {forecast.days.length ? "هر روز با مدل جداگانه پیش‌بینی شده و خطای آن کم نیست. " : "نقطه‌های روز ۱ تا ۴ مسیر تقریبی‌اند، نه پیش‌بینی روزانه. "}دو نقطه‌ی خاکستری بازه‌ی ۸۰٪ خطاهای گذشته برای روز پنجم است. توصیه‌ی سرمایه‌گذاری نیست.
       </p>
     </div>
   );

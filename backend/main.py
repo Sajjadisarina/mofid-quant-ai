@@ -25,6 +25,12 @@ try:
 except Exception:
     model_5d = None
 
+# five models: change until day 1, 2, 3, 4, 5
+try:
+    daily_models = joblib.load(MODEL_PATH.parent / "xgb_days.joblib")
+except Exception:
+    daily_models = []
+
 @app.get("/")
 def home():
     return {"message": "Mofid Quant AI is running"}
@@ -155,10 +161,16 @@ def get_forecast(symbol: str):
 
     stale = (market_last - row["trade_date"]).days > 7
 
+    days = []
+    for model in daily_models:
+        day_pred = float(model.predict(x)[0])
+        days.append({"price": round(last_price * float(np.exp(day_pred)))})
+
     return {
         "symbol": symbol,
         "as_of": row["trade_date"].strftime("%Y-%m-%d"),
         "stale": bool(stale),
+        "days": days,
         "last_price": round(last_price),
         "predicted_change_pct": round(float((np.exp(pred) - 1) * 100), 2),
         "predicted_price": round(last_price * float(np.exp(pred))),
@@ -203,4 +215,108 @@ def compare(a: str, b: str, days: int = 250):
         "a_change_pct": round(float(both["a"].iloc[-1]) - 100, 2),
         "b_change_pct": round(float(both["b"].iloc[-1]) - 100, 2),
         "rows": both.to_dict(orient="records"),
+    }
+
+
+# last N trading days of every symbol, with the daily return
+def last_rows(days: int):
+    query = text("""
+        SELECT symbol, trade_date, adj_close, yesterday, `value`
+        FROM (
+            SELECT symbol, trade_date, adj_close, yesterday, `value`,
+                   ROW_NUMBER() OVER (PARTITION BY symbol ORDER BY trade_date DESC) AS rn
+            FROM daily_prices
+            WHERE yesterday > 0 AND adj_close IS NOT NULL
+        ) AS t
+        WHERE rn <= :days
+        ORDER BY symbol, trade_date
+    """)
+    with engine.connect() as conn:
+        rows = conn.execute(query, {"days": days}).mappings().all()
+    data = pd.DataFrame([dict(r) for r in rows])
+    data["ret"] = data["adj_close"] / data["yesterday"] - 1
+    return data[data["ret"].abs() <= 0.30]
+
+
+@app.get("/risk-table")
+def risk_table(days: int = 250):
+    data = last_rows(min(max(days, 20), 2000))
+    result = []
+    for symbol, df in data.groupby("symbol"):
+        if len(df) < 20:
+            continue
+        equity = (1 + df["ret"]).cumprod()
+        drawdown = equity / equity.cummax() - 1
+        result.append({
+            "symbol": symbol,
+            "to": df["trade_date"].iloc[-1].strftime("%Y-%m-%d"),
+            "annual_volatility_pct": round(float(df["ret"].std() * (240 ** 0.5) * 100), 2),
+            "total_return_pct": round(float(equity.iloc[-1] - 1) * 100, 2),
+            "max_drawdown_pct": round(float(drawdown.min()) * 100, 2),
+            "var_95_pct": round(float(df["ret"].quantile(0.05) * 100), 2),
+        })
+    return result
+
+
+@app.get("/ranking")
+def ranking():
+    if model_5d is None:
+        raise HTTPException(status_code=503, detail="Model file not found")
+
+    # newest complete feature row of every symbol
+    query = text("""
+        SELECT * FROM (
+            SELECT symbol, trade_date, ret_lag1, mom_5, mom_20, vol_20, volume_ratio, ind_net,
+                   ROW_NUMBER() OVER (PARTITION BY symbol ORDER BY trade_date DESC) AS rn
+            FROM features
+            WHERE ret_lag1 IS NOT NULL AND mom_5 IS NOT NULL AND mom_20 IS NOT NULL
+              AND vol_20 IS NOT NULL AND volume_ratio IS NOT NULL AND ind_net IS NOT NULL
+        ) AS t
+        WHERE rn = 1
+    """)
+    with engine.connect() as conn:
+        rows = conn.execute(query).mappings().all()
+        market_last = conn.execute(text("SELECT MAX(trade_date) FROM daily_prices")).scalar()
+
+    df = pd.DataFrame([dict(r) for r in rows])
+    # skip symbols whose data is old
+    df = df[df["trade_date"].apply(lambda d: (market_last - d).days <= 7)].copy()
+
+    df["pred"] = model_5d.predict(df[FEATURES].astype(float))
+    liquidity = last_rows(20).groupby("symbol")["value"].mean().astype(float)
+    df["liquidity"] = df["symbol"].map(liquidity)
+
+    # each part is a rank between 0 and 100 among the symbols
+    df["model_score"] = df["pred"].rank(pct=True) * 100
+    df["momentum_score"] = df["mom_20"].astype(float).rank(pct=True) * 100
+    df["calm_score"] = df["vol_20"].astype(float).rank(pct=True, ascending=False) * 100
+    df["liquidity_score"] = df["liquidity"].rank(pct=True) * 100
+    df["score"] = (0.4 * df["model_score"] + 0.3 * df["momentum_score"]
+                   + 0.2 * df["calm_score"] + 0.1 * df["liquidity_score"])
+
+    cols = ["symbol", "score", "model_score", "momentum_score", "calm_score", "liquidity_score"]
+    return df.sort_values("score", ascending=False)[cols].round(1).to_dict(orient="records")
+
+
+@app.get("/overview")
+def overview():
+    data = last_rows(250)
+    last_date = data["trade_date"].max()
+    today = data[data["trade_date"] == last_date].sort_values("ret", ascending=False)
+
+    def to_list(df):
+        return [{"symbol": r.symbol, "change_pct": round(float(r.ret) * 100, 2)} for r in df.itertuples()]
+
+    # average daily return of the symbols, shown as growth from 100
+    average = data[data["trade_date"] >= last_date - pd.Timedelta(days=365)]
+    growth = (1 + average.groupby("trade_date")["ret"].mean()).cumprod() * 100
+
+    return {
+        "date": last_date.strftime("%Y-%m-%d"),
+        "traded": int(len(today)),
+        "positive": int((today["ret"] > 0).sum()),
+        "negative": int((today["ret"] < 0).sum()),
+        "gainers": to_list(today[today["ret"] > 0].head(5)),
+        "losers": to_list(today[today["ret"] < 0].tail(5).iloc[::-1]),
+        "growth": [{"trade_date": d.strftime("%Y-%m-%d"), "value": round(float(v), 2)} for d, v in growth.items()],
     }
