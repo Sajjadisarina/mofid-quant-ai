@@ -1,15 +1,8 @@
-"""Phase 1 - Dataset structure overview.
-
-Run from the project root:
-    python src/analysis/phase1_overview.py
-Outputs are printed and saved in reports/phase1/.
-"""
 import matplotlib
 
-matplotlib.use("Agg")  # save figures to files, no pop-up windows
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
-
 from common import RAW_CSV, get_report_dir, load_raw
 
 OUT = get_report_dir("phase1")
@@ -18,7 +11,6 @@ pd.set_option("display.max_columns", 50)
 
 
 def column_overview(df: pd.DataFrame) -> pd.DataFrame:
-    """One row per column: type, missing values, zeros, min/max."""
     rows = []
     for col in df.columns:
         s = df[col]
@@ -38,11 +30,6 @@ def column_overview(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def symbol_coverage(df: pd.DataFrame) -> pd.DataFrame:
-    """Per symbol: row count, first/last date, gaps between records.
-
-    Iranian markets trade roughly 220-240 days a year, so a much lower
-    rows_per_year suggests missing days (or long trading halts).
-    """
     cov = df.groupby("Symbol")["date"].agg(rows="count", first_date="min", last_date="max")
     cov["span_years"] = ((cov["last_date"] - cov["first_date"]).dt.days / 365.25).round(1)
     cov["rows_per_year"] = (cov["rows"] / cov["span_years"]).round(0)
@@ -54,7 +41,6 @@ def symbol_coverage(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def rows_per_year(df: pd.DataFrame) -> pd.DataFrame:
-    """Rows and number of active symbols in each year."""
     by_year = df.groupby(df["date"].dt.year).agg(
         rows=("Symbol", "size"), symbols=("Symbol", "nunique")
     )
@@ -69,7 +55,6 @@ def main() -> None:
     cov = symbol_coverage(df)
     years = rows_per_year(df)
 
-    # Short text summary
     summary = [
         f"File: {RAW_CSV}",
         f"Shape: {df.shape[0]} rows x {df.shape[1]} columns",
@@ -90,12 +75,10 @@ def main() -> None:
     print("\n=== ROWS AND SYMBOLS PER YEAR ===")
     print(years.to_string())
 
-    # utf-8-sig so Excel shows the Persian symbols correctly
     cols.to_csv(OUT / "columns_overview.csv", index=False, encoding="utf-8-sig")
     cov.to_csv(OUT / "symbol_coverage.csv", encoding="utf-8-sig")
     years.to_csv(OUT / "rows_per_year.csv", encoding="utf-8-sig")
 
-    # Figure: how many symbols have data each year
     fig, ax = plt.subplots(figsize=(10, 4))
     years["symbols"].plot(kind="bar", ax=ax)
     ax.set_title("Number of symbols with data, per year")

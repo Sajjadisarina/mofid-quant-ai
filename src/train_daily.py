@@ -12,9 +12,8 @@ features = ["ret_lag1", "mom_5", "mom_20", "vol_20", "volume_ratio", "ind_net"]
 df = pd.read_csv(root / "data" / "processed" / "features.csv")
 df["date"] = pd.to_datetime(df["date"])
 df = df.sort_values(["Symbol", "date"]).reset_index(drop=True)
-df["log_ret"] = np.log1p(df["target_ret"])  # next day's return
+df["log_ret"] = np.log1p(df["target_ret"])
 
-# target_1 ... target_5 : total change from today until day h
 total = 0
 for h in range(1, 6):
     total = total + df.groupby("Symbol")["log_ret"].shift(-(h - 1))

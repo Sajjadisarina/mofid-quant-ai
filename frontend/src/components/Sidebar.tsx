@@ -3,6 +3,7 @@ import { SITE_NAME } from "../config";
 
 const links = [
   { to: "/dashboard", label: "نمای کلی" },
+  { to: "/live", label: "بازار لحظه‌ای" },
   { to: "/", label: "نمادها و تحلیل" },
   { to: "/compare", label: "مقایسه" },
   { to: "/ranking", label: "رتبه‌بندی هوشمند" },

@@ -14,6 +14,7 @@ import {
 } from "recharts";
 import { API } from "../config";
 import ForecastCard from "../components/ForecastCard";
+import Insights from "../components/Insights";
 type PriceRow = {
   trade_date: string;
   adj_close: number | null;
@@ -151,6 +152,8 @@ export default function Stock() {
         </div>
       )}
 
+      {symbol && <Insights symbol={symbol} />}
+
       {!loading && !error && (
         <div className="space-y-6">
           <div className="rounded-xl border border-line bg-card p-4">
@@ -254,7 +257,7 @@ export default function Stock() {
                 </ResponsiveContainer>
               </div>
               <p className="mt-2 text-xs text-muted">
-                روی کل نمادها، مدل جهت تغییر را کمی بهتر از شانس حدس می‌زند ولی عدد دقیق را نه. این نمودار برای شفافیت است و توصیه‌ی سرمایه‌گذاری نیست.
+                این نمودار درصد تغییر است، نه قیمت. مدل محتاط است و معمولاً تغییرها را خیلی کوچک‌تر از واقعیت پیش‌بینی می‌کند. جهت را فقط کمی بهتر از شانس حدس می‌زند. توصیه‌ی سرمایه‌گذاری نیست.
               </p>
             </div>
           )}

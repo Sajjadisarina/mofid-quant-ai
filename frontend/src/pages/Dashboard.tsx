@@ -58,25 +58,29 @@ export default function Dashboard() {
         <div className={card}>منفی<div className="text-3xl font-bold text-down">{data.negative}</div></div>
       </div>
 
-      <div className={card}>
-        <h2 className="mb-3 font-bold">رشد میانگین نمادها در یک سال (شروع نزدیک ۱۰۰)</h2>
-        <div dir="ltr" className="h-72">
-          <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={data.growth}>
-              <CartesianGrid stroke="#22305A" />
-              <XAxis dataKey="trade_date" tickFormatter={(d) => String(d).slice(0, 7)} minTickGap={50} stroke="#93A3C7" />
-              <YAxis domain={["auto", "auto"]} stroke="#93A3C7" width={60} />
-              <Tooltip contentStyle={{ background: "#0E1733", border: "1px solid #22305A" }} />
-              <Line dataKey="value" name="میانگین" stroke="#4C8DFF" strokeWidth={2} dot={false} />
-            </LineChart>
-          </ResponsiveContainer>
+        <div className={card}>
+            <h2 className="font-bold">اگر یک سال پیش ۱۰۰ تومان بین نمادها تقسیم می‌شد</h2>
+            <p className="mb-3 mt-1 text-sm text-muted">
+                امروزِ داده: حدود {data.growth.at(-1)?.value} تومان. این شاخص رسمی بورس نیست و کارمزد را حساب نمی‌کند.
+            </p>
+            <div dir="ltr" className="h-72">
+                <ResponsiveContainer width="100%" height="100%">
+                    <LineChart data={data.growth}>
+                        <CartesianGrid stroke="#22305A"/>
+                        <XAxis dataKey="trade_date" tickFormatter={(d) => String(d).slice(0, 7)} minTickGap={50}
+                               stroke="#93A3C7"/>
+                        <YAxis domain={["auto", "auto"]} stroke="#93A3C7" width={60}/>
+                        <Tooltip contentStyle={{background: "#0E1733", border: "1px solid #22305A"}}/>
+                        <Line dataKey="value" name="میانگین" stroke="#4C8DFF" strokeWidth={2} dot={false}/>
+                    </LineChart>
+                </ResponsiveContainer>
+            </div>
         </div>
-      </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <Movers title="بیشترین رشد" list={data.gainers} color="text-up" />
-        <Movers title="بیشترین افت" list={data.losers} color="text-down" />
-      </div>
+        <div className="grid gap-4 md:grid-cols-2">
+            <Movers title="بیشترین رشد" list={data.gainers} color="text-up"/>
+            <Movers title="بیشترین افت" list={data.losers} color="text-down"/>
+        </div>
     </div>
   );
 }

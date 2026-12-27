@@ -1,8 +1,4 @@
-"""Phase 4 - Financial validation.
 
-Run from the project root:
-    python src/analysis/phase4_financial.py
-"""
 import numpy as np
 import pandas as pd
 
@@ -22,7 +18,6 @@ def section(title: str) -> None:
 
 
 def check_ohlc(df: pd.DataFrame) -> None:
-    """A. Do open/high/low/close/adjClose respect the day's high-low range?"""
     section("A. OPEN / HIGH / LOW / CLOSE RELATIONSHIPS")
     d = df[df["close"].notna()].copy()
     d["high_lt_low"] = d["high"] < d["low"]
@@ -47,7 +42,6 @@ def check_ohlc(df: pd.DataFrame) -> None:
 
 
 def check_zeros(df: pd.DataFrame) -> None:
-    """B. Zero values in price and trade columns."""
     section("B. ZERO VALUES")
     cols = PRICE_COLS + ["value", "volume", "count"]
     d = df[df["close"].notna()]
@@ -61,7 +55,6 @@ def check_zeros(df: pd.DataFrame) -> None:
 
 
 def check_value_volume(df: pd.DataFrame) -> None:
-    """C. value / volume is the average trade price; it must lie inside [low, high]."""
     section("C. VALUE / VOLUME vs DAILY PRICE RANGE")
     d = df[
         (df["volume"] > 0) & (df["value"] > 0) & (df["low"] > 0) & df["high"].notna()
@@ -85,13 +78,10 @@ def check_value_volume(df: pd.DataFrame) -> None:
 
 
 def check_returns(df: pd.DataFrame) -> None:
-    """D. Daily returns against the exchange's reference price ('yesterday')."""
     section("D. DAILY RETURNS (close / yesterday - 1)")
     df = df.copy()
     df["prev_close"] = df.groupby("Symbol")["close"].shift(1)
     df["days_since_prev"] = df.groupby("Symbol")["date"].diff().dt.days
-    # True when the reference price differs from the previous recorded close
-    # (corporate action, trading halt reopening, or missing data)
     df["ref_adjusted"] = (df["yesterday"] / df["prev_close"] - 1).abs() > 0.001
     df["ret_ref"] = df["close"] / df["yesterday"].where(df["yesterday"] > 0) - 1
     r = df["ret_ref"].abs()
@@ -122,7 +112,6 @@ def check_returns(df: pd.DataFrame) -> None:
 
 
 def check_activity(df: pd.DataFrame) -> None:
-    """E. Basic trading-activity sanity rules."""
     section("E. TRADING ACTIVITY SANITY")
     d = df[df["close"].notna()]
     print("volume == 0 but count > 0:", int(((d["volume"] == 0) & (d["count"] > 0)).sum()))
@@ -134,7 +123,6 @@ def check_activity(df: pd.DataFrame) -> None:
 
 
 def check_odd_days(df: pd.DataFrame) -> None:
-    """F. Rows on Thursday or Friday (normally non-trading days)."""
     section("F. ROWS ON THURSDAY / FRIDAY")
     odd = df[df["date"].dt.day_of_week.isin([3, 4])]
     if odd.empty:

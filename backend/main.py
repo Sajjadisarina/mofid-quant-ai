@@ -25,7 +25,6 @@ try:
 except Exception:
     model_5d = None
 
-# five models: change until day 1, 2, 3, 4, 5
 try:
     daily_models = joblib.load(MODEL_PATH.parent / "xgb_days.joblib")
 except Exception:
@@ -102,7 +101,7 @@ def get_risk(symbol: str, days: int = 250):
 
     df = pd.DataFrame([dict(r) for r in rows]).sort_values("trade_date")
     df["ret"] = df["adj_close"] / df["yesterday"] - 1
-    df = df[df["ret"].abs() <= 0.30]    # skip a few extreme or suspicious days
+    df = df[df["ret"].abs() <= 0.30]
     if len(df) < 5:
         raise HTTPException(status_code=400, detail="Not enough data")
 
@@ -148,12 +147,10 @@ def get_forecast(symbol: str):
     if row is None:
         raise HTTPException(status_code=404, detail="No recent data for this symbol")
 
-    # the model predicts the log change over the next 5 trading days
     x = pd.DataFrame([[row[f] for f in FEATURES]], columns=FEATURES)
     pred = float(model_5d.predict(x)[0])
     last_price = float(row["adj_close"])
 
-    # typical past errors of the model on this symbol: where 80% of them fell
     low_err, high_err = -0.05, 0.05
     if len(past) >= 50:
         errors = np.array([r[1] - r[0] for r in past], dtype=float)
@@ -199,11 +196,11 @@ def compare(a: str, b: str, days: int = 250):
                 raise HTTPException(status_code=404, detail="Symbol not found: " + symbol)
             df = pd.DataFrame([dict(r) for r in rows]).sort_values("trade_date")
             df["ret"] = df["adj_close"] / df["yesterday"] - 1
-            df = df[df["ret"].abs() <= 0.30].copy()     # skip suspicious days
+            df = df[df["ret"].abs() <= 0.30].copy()
             df[key] = (1 + df["ret"]).cumprod()
             series[key] = df[["trade_date", key]]
 
-    both = series["a"].merge(series["b"], on="trade_date")   # only days both traded
+    both = series["a"].merge(series["b"], on="trade_date")
     if len(both) < 5:
         raise HTTPException(status_code=400, detail="Not enough common days")
 
@@ -217,8 +214,6 @@ def compare(a: str, b: str, days: int = 250):
         "rows": both.to_dict(orient="records"),
     }
 
-
-# last N trading days of every symbol, with the daily return
 def last_rows(days: int):
     query = text("""
         SELECT symbol, trade_date, adj_close, yesterday, `value`
@@ -263,7 +258,6 @@ def ranking():
     if model_5d is None:
         raise HTTPException(status_code=503, detail="Model file not found")
 
-    # newest complete feature row of every symbol
     query = text("""
         SELECT * FROM (
             SELECT symbol, trade_date, ret_lag1, mom_5, mom_20, vol_20, volume_ratio, ind_net,
@@ -279,14 +273,12 @@ def ranking():
         market_last = conn.execute(text("SELECT MAX(trade_date) FROM daily_prices")).scalar()
 
     df = pd.DataFrame([dict(r) for r in rows])
-    # skip symbols whose data is old
     df = df[df["trade_date"].apply(lambda d: (market_last - d).days <= 7)].copy()
 
     df["pred"] = model_5d.predict(df[FEATURES].astype(float))
     liquidity = last_rows(20).groupby("symbol")["value"].mean().astype(float)
     df["liquidity"] = df["symbol"].map(liquidity)
 
-    # each part is a rank between 0 and 100 among the symbols
     df["model_score"] = df["pred"].rank(pct=True) * 100
     df["momentum_score"] = df["mom_20"].astype(float).rank(pct=True) * 100
     df["calm_score"] = df["vol_20"].astype(float).rank(pct=True, ascending=False) * 100
@@ -307,7 +299,6 @@ def overview():
     def to_list(df):
         return [{"symbol": r.symbol, "change_pct": round(float(r.ret) * 100, 2)} for r in df.itertuples()]
 
-    # average daily return of the symbols, shown as growth from 100
     average = data[data["trade_date"] >= last_date - pd.Timedelta(days=365)]
     growth = (1 + average.groupby("trade_date")["ret"].mean()).cumprod() * 100
 
@@ -320,3 +311,47 @@ def overview():
         "losers": to_list(today[today["ret"] < 0].tail(5).iloc[::-1]),
         "growth": [{"trade_date": d.strftime("%Y-%m-%d"), "value": round(float(v), 2)} for d, v in growth.items()],
     }
+
+from datetime import datetime
+
+
+@app.get("/live")
+def get_live():
+    query = text("""
+        SELECT symbol, status, last_price, closing_price, yesterday_price,
+               high_price, low_price, volume, `value`, trade_count,
+               ind_buy_volume, ind_sell_volume, corp_buy_volume, corp_sell_volume,
+               CAST(trade_time AS CHAR) AS trade_time, collected_at
+        FROM live_snapshot
+        ORDER BY symbol
+    """)
+    with engine.connect() as conn:
+        rows = [dict(r) for r in conn.execute(query).mappings().all()]
+    if not rows:
+        raise HTTPException(status_code=404, detail="No live data yet")
+
+    newest = max(r["collected_at"] for r in rows)
+    age = int((datetime.now() - newest).total_seconds())
+
+    for row in rows:
+        # a stopped symbol may still hold old numbers, so hide them
+        if row["status"] != "active":
+            for key in row:
+                if key not in ["symbol", "status", "collected_at"]:
+                    row[key] = None
+
+        last = row["last_price"]
+        yesterday = row["yesterday_price"]
+        row["change_pct"] = None
+        if last and yesterday:
+            row["change_pct"] = round((last / yesterday - 1) * 100, 2)
+
+    return {
+        "collected_at": newest,
+        "age_seconds": age,
+        "stale": age > 180,
+        "rows": rows,
+    }
+
+from insights import router as insights_router
+app.include_router(insights_router)

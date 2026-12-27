@@ -7,17 +7,9 @@ import Methods from "./pages/Methods";
 import Risk from "./pages/Risk";
 import Ranking from "./pages/Ranking";
 import Dashboard from "./pages/Dashboard";
+import Live from "./pages/Live";
 import Sidebar from "./components/Sidebar";
 import TopBar from "./components/TopBar";
-
-function Placeholder({ title }: { title: string }) {
-  return (
-    <div className="py-20 text-center">
-      <h2 className="text-2xl font-bold text-brand">{title}</h2>
-      <p className="mt-3 text-muted">این بخش به زودی ساخته می‌شود.</p>
-    </div>
-  );
-}
 
 export default function App() {
   return (
@@ -35,10 +27,11 @@ export default function App() {
               <Route path="/compare" element={<Compare />} />
               <Route path="/watchlist" element={<Watchlist />} />
               <Route path="/methods" element={<Methods />} />
-              <Route path="/dashboard" element={<Dashboard />} />
-              <Route path="/ranking" element={<Ranking />} />
               <Route path="/risk" element={<Risk />} />
-              <Route path="/ai" element={<Placeholder title="دستیار هوشمند" />} />
+              <Route path="/ranking" element={<Ranking />} />
+              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/live" element={<Live />} />
+              <Route path="/ai" element={<p className="text-muted">دستیار هوشمند به زودی ساخته می‌شود.</p>} />
             </Routes>
           </main>
 

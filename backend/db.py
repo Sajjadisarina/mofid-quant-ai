@@ -5,7 +5,6 @@ from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.engine import URL
 
-# the .env file is in the project root, one folder above backend/
 load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 
 url = URL.create(

@@ -1,8 +1,3 @@
-"""Phase 2 - Missing data investigation.
-
-Run from the project root:
-    python src/analysis/phase2_missing.py
-"""
 import pandas as pd
 
 from common import get_report_dir, load_raw
@@ -86,7 +81,6 @@ def check_investor_missing(df: pd.DataFrame) -> None:
 
 
 def check_mean_price(df: pd.DataFrame) -> None:
-    """C. Are missing mean prices explained by zero volume?"""
     section("C. MEAN-PRICE COLUMNS vs ZERO VOLUME")
     rows = []
     for mean_col, vol_col in MEAN_PRICE_SOURCE.items():
@@ -99,7 +93,6 @@ def check_mean_price(df: pd.DataFrame) -> None:
 
 
 def check_market_calendar(df: pd.DataFrame) -> None:
-    """D. Dates on which NO symbol has data = market-wide gaps."""
     section("D. MARKET-WIDE GAPS (longer than 14 days)")
     days = pd.Series(df["date"].drop_duplicates().sort_values().values)
     gap = days.diff().dt.days

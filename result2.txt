@@ -1,0 +1,6 @@
+زاگرس | خطا: HTTPSConnectionPool(host='cdn.tsetmc.com', port=443): Max retries exceeded with url: /api/ClosingPrice/GetClosingPriceInfo/13235547361447092 (Caused by ProxyError('Unable to connect to proxy', NewConnectionError("HTTPSConnection(host='127.0.0.1', port=10809): Failed to establish a new connection: [WinError 10061] No connection could be made because the target machine actively refused it")))
+شاوان | وضعیت: ممنوع-متوقف | آخرین تاریخ: 2026-12-27 | قیمت پایانی: 81630
+وپاسار | وضعیت: ممنوع-متوقف | آخرین تاریخ: 2026-12-27 | قیمت پایانی: 8330
+دی | وضعیت: ممنوع-متوقف | آخرین تاریخ: 2026-12-27 | قیمت پایانی: 2822
+کاما | وضعیت: ممنوع-متوقف | آخرین تاریخ: 2026-12-27 | قیمت پایانی: 9110
+دسبحان | وضعیت: ممنوع-متوقف | آخرین تاریخ: 2026-12-27 | قیمت پایانی: 28850

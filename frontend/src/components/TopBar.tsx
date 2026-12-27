@@ -47,7 +47,7 @@ export default function TopBar() {
         </div>
       )}
 
-      {lastDate && (
+      {lastDate && pathname !== "/live" && (
         <span className="ms-auto rounded-full border border-line px-3 py-1 text-sm text-muted">
           داده تا {new Date(lastDate).toLocaleDateString("fa-IR", { dateStyle: "long" })}، تاریخی و غیرزنده
         </span>

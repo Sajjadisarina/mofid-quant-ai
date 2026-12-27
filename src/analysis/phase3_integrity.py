@@ -1,10 +1,4 @@
-"""Phase 3 - Data integrity checks.
-
-Run from the project root:
-    python src/analysis/phase3_integrity.py
-"""
 import pandas as pd
-
 from common import get_report_dir, load_raw
 
 OUT = get_report_dir("phase3")
@@ -21,15 +15,13 @@ INVESTOR_COLS = [
     "individual_sell_value", "corporate_sell_value",
     "individual_ownership_change",
 ]
-TOLERANCE = 0.001  # 0.1% relative difference is accepted as rounding
-
+TOLERANCE = 0.001
 
 def section(title: str) -> None:
     print(f"\n=== {title} ===")
 
 
 def check_weekdays(df: pd.DataFrame) -> None:
-    """A. Which weekdays have trading dates? (Iran usually trades Sat-Wed)"""
     section("A. TRADING DATES BY WEEKDAY (distinct dates per year)")
     days = df["date"].drop_duplicates()
     names = {0: "Mon", 1: "Tue", 2: "Wed", 3: "Thu", 4: "Fri", 5: "Sat", 6: "Sun"}
@@ -41,7 +33,6 @@ def check_weekdays(df: pd.DataFrame) -> None:
 
 
 def check_no_price_rows(df: pd.DataFrame) -> None:
-    """B. What do the investor columns contain in the 241 rows with no price?"""
     section("B. INVESTOR COLUMNS INSIDE THE ROWS WITHOUT PRICE")
     bad = df[df["close"].isna()]
     all_zero = (bad[INVESTOR_COLS].fillna(0) == 0).all(axis=1)
@@ -53,7 +44,6 @@ def check_no_price_rows(df: pd.DataFrame) -> None:
 
 
 def check_investor_totals(df: pd.DataFrame) -> None:
-    """C. Buy and sell totals (individual + corporate) vs volume and value."""
     section("C. INVESTOR TOTALS vs VOLUME AND VALUE")
     d = df[
         df["individual_buy_vol"].notna() & (df["volume"] > 0) & (df["value"] > 0)

@@ -1,53 +1,82 @@
 const results = [
-  ["پیش‌بینی صفر", "0.0464", "—"],
-  ["Ridge", "0.0458", "53.4%"],
-  ["SimpleRNN", "0.0457", "54.0%"],
-  ["XGBoost", "0.0454", "54.4%"],
-  ["Random Forest", "0.0453", "55.4%"],
+  ["۱", "0.0160", "0.0150", "59.1%"],
+  ["۲", "0.0257", "0.0247", "56.7%"],
+  ["۳", "0.0335", "0.0324", "55.8%"],
+  ["۴", "0.0402", "0.0391", "54.8%"],
+  ["۵", "0.0464", "0.0453", "54.5%"],
 ];
 
-const limits = [
-  "۶۰ نماد بر اساس اهمیت امروزشان انتخاب شده‌اند (سوگیری بقا).",
-  "قیمت‌ها برای افزایش سرمایه تعدیل نشده‌اند.",
-  "داده تاریخی است، زنده نیست و شکاف زمانی دارد.",
-  "اختلاف مدل‌ها بسیار کم است و جهت را فقط کمی بهتر از شانس حدس می‌زنند.",
-  "خروجی‌ها توصیه‌ی سرمایه‌گذاری نیستند.",
+const sections = [
+  {
+    title: "داده و به‌روزرسانی",
+    items: [
+      "۶۰ نماد، از سال ۲۰۰۱ تا آخرین به‌روزرسانی.",
+      "آمار روزانه از سایت مدیریت فناوری بورس (TSETMC) با اجرای دستی اسکریپت، بعد از پایان بازار، ثبت می‌شود.",
+      "بازار لحظه‌ای فقط وقتی برنامه‌ی جمع‌آوری روشن باشد، هر ۶۰ ثانیه ذخیره می‌شود و ممکن است تأخیر یا قطعی داشته باشد.",
+      "نمادهای متوقف آمار لحظه‌ای ندارند.",
+    ],
+  },
+  {
+    title: "پیش‌بینی و رتبه‌بندی",
+    items: [
+      "مدل‌های XGBoost با داده‌ی ۲۰۱۰ تا پیش از ۲۰۲۳-۰۴-۱۷ آموزش دیده‌اند و خودکار دوباره آموزش نمی‌بینند.",
+      "برای هر روز از ۱ تا ۵ یک مدل جدا وجود دارد.",
+      "فرمول رتبه‌بندی (۴۰٪ مدل، ۳۰٪ مومنتوم، ۲۰٪ نوسان کمتر، ۱۰٪ نقدشوندگی) آزمایشی است و اعتبارسنجی نشده.",
+    ],
+  },
+  {
+    title: "دوقلوی تاریخی و اثر انگشت",
+    items: [
+      "فقط آمار گذشته‌اند و رابطه‌ی علت و معلول یا آینده را ثابت نمی‌کنند.",
+      "شباهت فقط بر اساس شکل تغییر قیمت در ۲۰ روز است، نه خبرها یا وضعیت شرکت.",
+      "دوره‌های مشابه کم‌تعدادند و درصدشان ممکن است تصادفی باشد.",
+    ],
+  },
+  {
+    title: "محدودیت‌های کلی",
+    items: [
+      "۶۰ نماد بر اساس اهمیت امروزشان انتخاب شده‌اند (سوگیری بقا).",
+      "قیمت‌ها برای افزایش سرمایه تعدیل نشده‌اند.",
+      "داده شکاف زمانی دارد.",
+      "هیچ‌یک از خروجی‌ها توصیه‌ی سرمایه‌گذاری نیست.",
+    ],
+  },
 ];
+
+const card = "rounded-xl border border-line bg-card p-4";
 
 export default function Methods() {
   return (
     <div className="space-y-6">
       <h1 className="text-3xl font-bold">روش و محدودیت‌ها</h1>
 
-      <div className="rounded-xl border border-line bg-card p-4">
-        <h2 className="mb-2 font-bold">داده و آزمون</h2>
-        <p className="text-muted">
-          ۶۰ نماد و ۲۰۹٬۶۳۴ ردیف. مدل‌ها روی داده‌ی ۲۰۱۰ تا پیش از ۲۰۲۳-۰۴-۱۷ آموزش دیده‌اند و از ۲۰۲۳-۰۴-۲۴ آزمون شده‌اند.
-        </p>
-      </div>
-
-      <div className="rounded-xl border border-line bg-card p-4">
-        <h2 className="mb-2 font-bold">نتایج تغییر ۵ روزه</h2>
+      <div className={card}>
+        <h2 className="mb-2 font-bold">دقت مدل‌ها در دوره‌ی آزمون (از ۲۰۲۳-۰۴-۲۴)</h2>
         <table className="w-full text-right">
           <thead className="text-sm text-muted">
-            <tr><th className="py-2">مدل</th><th>MAE</th><th>دقت جهت</th></tr>
+            <tr><th className="py-2">روز</th><th>خطای پیش‌بینی صفر</th><th>خطای مدل</th><th>دقت جهت</th></tr>
           </thead>
           <tbody>
-            {results.map(([name, mae, accuracy]) => (
-              <tr key={name} className="border-t border-line">
-                <td className="py-2">{name}</td><td>{mae}</td><td>{accuracy}</td>
+            {results.map(([day, zero, model, accuracy]) => (
+              <tr key={day} className="border-t border-line">
+                <td className="py-2">{day}</td><td>{zero}</td><td>{model}</td><td>{accuracy}</td>
               </tr>
             ))}
           </tbody>
         </table>
+        <p className="mt-2 text-sm text-muted">
+          مدل‌ها فقط کمی بهتر از حدس ساده‌اند. دقت روز اول را با احتیاط بخوانید، چون نشت داده کاملاً رد نشده است.
+        </p>
       </div>
 
-      <div className="rounded-xl border border-line bg-card p-4">
-        <h2 className="mb-2 font-bold">محدودیت‌ها</h2>
-        <ul className="list-disc space-y-2 pr-5 text-muted">
-          {limits.map((text) => <li key={text}>{text}</li>)}
-        </ul>
-      </div>
+      {sections.map((s) => (
+        <div key={s.title} className={card}>
+          <h2 className="mb-2 font-bold">{s.title}</h2>
+          <ul className="list-disc space-y-2 pr-5 text-muted">
+            {s.items.map((item) => <li key={item}>{item}</li>)}
+          </ul>
+        </div>
+      ))}
     </div>
   );
 }
