@@ -355,3 +355,6 @@ def get_live():
 
 from insights import router as insights_router
 app.include_router(insights_router)
+
+from report import router as report_router
+app.include_router(report_router)

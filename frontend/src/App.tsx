@@ -8,6 +8,7 @@ import Risk from "./pages/Risk";
 import Ranking from "./pages/Ranking";
 import Dashboard from "./pages/Dashboard";
 import Live from "./pages/Live";
+import Report from "./pages/Report";
 import Sidebar from "./components/Sidebar";
 import TopBar from "./components/TopBar";
 
@@ -31,6 +32,7 @@ export default function App() {
               <Route path="/ranking" element={<Ranking />} />
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/live" element={<Live />} />
+              <Route path="/report" element={<Report />} />
               <Route path="/ai" element={<p className="text-muted">دستیار هوشمند به زودی ساخته می‌شود.</p>} />
             </Routes>
           </main>
