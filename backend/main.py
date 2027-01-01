@@ -14,7 +14,7 @@ app = FastAPI(title="Mofid Quant AI")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
-    allow_methods=["GET"],
+    allow_methods=["GET", "POST"],
     allow_headers=["*"],
 )
 MODEL_PATH = Path(__file__).resolve().parents[1] / "models" / "xgb_5d.joblib"
@@ -358,3 +358,5 @@ app.include_router(insights_router)
 
 from report import router as report_router
 app.include_router(report_router)
+from assistant import router as assistant_router
+app.include_router(assistant_router)

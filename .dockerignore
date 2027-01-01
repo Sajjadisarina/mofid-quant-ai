@@ -1,0 +1,10 @@
+.git
+.env
+.venv
+.venv-probe
+frontend
+notebooks
+reports
+data
+*.sql
+**/__pycache__
